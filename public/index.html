@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidential Creator Payroll — private payroll on BNB Chain</title>
+<style>
+  :root{--bg:#0b0e14;--card:#131926;--line:#24304a;--text:#e8edf7;--muted:#93a3bd;--accent:#f0b90b;--ok:#2ecc71;--warn:#f39c12}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:2rem;margin:.2em 0}.sub{color:var(--muted);max-width:720px;line-height:1.55}
+  .badge{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:.8rem;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:20px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:.1em 0 .5em;font-size:1rem}.muted{color:var(--muted);font-size:.92rem;line-height:1.5}
+  code{word-break:break-all;font-size:.85em;color:#ffd75e}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  .pill{padding:2px 8px;border-radius:999px;font-size:.75rem;border:1px solid var(--line)}
+  .live{color:var(--ok)}.warn{color:var(--warn)}
+  textarea{width:100%;min-height:110px;background:#0d1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}
+  button{background:var(--accent);color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+  .score{font-size:2.4rem;font-weight:800;color:var(--accent)}
+  a{color:#ffd75e}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">BNB Privacy Hackathon · Zama / Privacy Pools / AnomaPay tracks</span>
+  <h1>Confidential Creator Payroll</h1>
+  <p class="sub">Brands pay creators on BNB Smart Chain with the <b>amount encrypted on-chain</b> (Zama FHE).
+  The chain sees that a payment happened — never how much, never who earned more.
+  A creator can selectively disclose <b>one</b> payment to a sponsor or auditor as a rate-card proof,
+  while the rest of their history stays sealed.</p>
+
+  <div class="grid">
+    <div class="card"><h3>Live chain status</h3><div id="status" class="muted">Loading BSC testnet…</div></div>
+    <div class="card"><h3>Privacy score</h3><div class="score" id="score">–</div><div id="scoreNotes" class="muted"></div></div>
+    <div class="card"><h3>How disclosure works</h3><p class="muted">
+      1. Brand calls <code>pay()</code> / <code>payBatch()</code> with an FHE-encrypted amount.<br>
+      2. Creator balance + lifetime earnings update <i>under encryption</i>.<br>
+      3. <code>disclosePayment(id, auditor)</code> grants ACL decryption for that one handle only.<br>
+      4. Or the creator publishes just their lifetime total as a rate-card proof.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>Demo payments (BSC testnet, amounts encrypted)</h3>
+    <div id="payments" class="muted">Loading…</div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Partner integrations — honest status</h3><div id="integrations" class="muted">Loading…</div></div>
+    <div class="card"><h3>Verify a proof bundle</h3>
+      <p class="muted">Paste a creator's selective-disclosure bundle. Hash integrity is checked here;
+      the verifier then cross-checks the on-chain commitment + ACL decryption.</p>
+      <textarea id="bundle" placeholder='{"type":"confidential-creator-payroll/proof-bundle", …}'></textarea>
+      <p><button id="verifyBtn">Verify bundle</button> <span id="verifyOut" class="muted"></span></p>
+    </div>
+  </div>
+
+  <p class="muted">Built by Vmousjr (vinonimous) · Contract: <code id="contract">—</code> ·
+  Amounts are micro-USD euint64 handles; memos are stored as hashes only; withdrawal is branchless
+  (<code>FHE.select</code>) so observers cannot tell success from insufficient balance.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const short = a => a ? a.slice(0,8)+'…'+a.slice(-6) : '—';
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  $('contract').textContent = s.contract || 'deploy pending (faucet)';
+  $('status').innerHTML =
+    `Network: <b>${s.network}</b> (chain ${s.chainId})<br>` +
+    `Block: <b>${s.blockNumber ?? '—'}</b> · Chain live: <span class="${s.chainLive?'live':'warn'}">${s.chainLive?'yes':'no'}</span><br>` +
+    `Contract deployed: <span class="${s.contractDeployed?'live':'warn'}">${s.contractDeployed?'yes ('+s.contractCodeBytes+' bytes)':'pending tBNB faucet'}</span><br>` +
+    `Brand: <code>${short(s.brand)}</code> · Creator: <code>${short(s.creator)}</code>`;
+  $('score').textContent = s.privacy.score + '/100';
+  $('scoreNotes').innerHTML = s.privacy.notes.join('<br>');
+  if (s.payments && s.payments.length) {
+    $('payments').innerHTML = '<table><tr><th>#</th><th>Brand → Creator</th><th>Amount</th><th>Commitment</th><th>Tx</th></tr>' +
+      s.payments.map(p=>`<tr><td>${p.paymentId}</td><td><code>${short(p.brand)}</code> → <code>${short(p.creator)}</code></td>`+
+      `<td><span class="pill">🔒 FHE encrypted</span></td><td><code>${short(p.commitment)}</code></td>`+
+      `<td>${p.txHash?`<a href="https://testnet.bscscan.com/tx/${p.txHash}" target="_blank" rel="noopener">${short(p.txHash)}</a>`:'—'}</td></tr>`).join('') + '</table>';
+  } else {
+    $('payments').innerHTML = 'No demo payments yet — contract deploy is queued behind the BSC testnet faucet (captcha-gated). ' +
+      'The full flow (deploy → encrypted pay → batch → disclose → withdraw) is scripted in <code>scripts/demo-flow.mjs</code> and runs the moment tBNB lands.';
+  }
+  const i = s.integrations;
+  $('integrations').innerHTML =
+    `<b>Zama FHE</b> <span class="pill live">${i.zama.status}</span><br>${i.zama.detail}<br><br>` +
+    `<b>Privacy Pools</b> <span class="pill warn">${i.privacyPools.status}</span><br>${i.privacyPools.detail}<br>` +
+    `Relayer live: ${i.privacyPools.relayerLive?'yes':'no'}${i.privacyPools.relayerChains?' ('+i.privacyPools.relayerChains.join(', ')+')':''}<br><br>` +
+    `<b>AnomaPay</b> <span class="pill warn">${i.anomaPay.status}</span><br>${i.anomaPay.detail}`;
+}).catch(e=>{ $('status').textContent = 'Status failed: '+e.message; });
+
+$('verifyBtn').onclick = async () => {
+  try {
+    const bundle = JSON.parse($('bundle').value);
+    const r = await fetch('/api/verify-proof',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(bundle)});
+    const j = await r.json();
+    $('verifyOut').innerHTML = j.ok ? '<span class="live">✓ '+j.reason+'</span>' : '<span class="warn">✗ '+j.reason+'</span>';
+  } catch(e){ $('verifyOut').textContent = 'Invalid JSON: '+e.message; }
+};
+</script>
+</body>
+</html>
