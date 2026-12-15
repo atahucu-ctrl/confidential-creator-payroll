@@ -26,7 +26,7 @@ async function rpc(method, params = []) {
 const PAYMENT_COUNT_SELECTOR = "0x2b5c1d1d"; // replaced at deploy time if needed; eth_call fallback below
 
 async function status() {
-  const out = { chainId: 97, network: "BNB Smart Chain Testnet", contract: config.contract, deployTx: config.deployTx, brand: config.brand, creator: config.creator };
+  const out = { chainId: 97, network: "BNB Smart Chain Testnet", contract: config.contract, deployTx: config.deployTx, discloseTx: config.discloseTx || null, withdrawTx: config.withdrawTx || null, brand: config.brand, creator: config.creator, auditor: config.auditor || null };
   try {
     out.blockNumber = parseInt(await rpc("eth_blockNumber"), 16);
     out.chainLive = true;

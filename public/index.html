@@ -77,7 +77,10 @@ fetch('/api/status').then(r=>r.json()).then(s=>{
     $('payments').innerHTML = '<table><tr><th>#</th><th>Brand → Creator</th><th>Amount</th><th>Commitment</th><th>Tx</th></tr>' +
       s.payments.map(p=>`<tr><td>${p.paymentId}</td><td><code>${short(p.brand)}</code> → <code>${short(p.creator)}</code></td>`+
       `<td><span class="pill">🔒 FHE encrypted</span></td><td><code>${short(p.commitment)}</code></td>`+
-      `<td>${p.txHash?`<a href="https://testnet.bscscan.com/tx/${p.txHash}" target="_blank" rel="noopener">${short(p.txHash)}</a>`:'—'}</td></tr>`).join('') + '</table>';
+      `<td>${p.txHash?`<a href="https://testnet.bscscan.com/tx/${p.txHash}" target="_blank" rel="noopener">${short(p.txHash)}</a>`:'—'}</td></tr>`).join('') + '</table>' +
+      `<p class="muted">Full flow on BSC testnet — deploy: ${s.deployTx?`<a href="https://testnet.bscscan.com/tx/${s.deployTx}" target="_blank" rel="noopener">${short(s.deployTx)}</a>`:'—'}` +
+      ` · selective disclosure (payment #0 → auditor): ${s.discloseTx?`<a href="https://testnet.bscscan.com/tx/${s.discloseTx}" target="_blank" rel="noopener">${short(s.discloseTx)}</a>`:'—'}` +
+      ` · branchless withdraw: ${s.withdrawTx?`<a href="https://testnet.bscscan.com/tx/${s.withdrawTx}" target="_blank" rel="noopener">${short(s.withdrawTx)}</a>`:'—'}</p>`;
   } else {
     $('payments').innerHTML = 'No demo payments yet — contract deploy is queued behind the BSC testnet faucet (captcha-gated). ' +
       'The full flow (deploy → encrypted pay → batch → disclose → withdraw) is scripted in <code>scripts/demo-flow.mjs</code> and runs the moment tBNB lands.';

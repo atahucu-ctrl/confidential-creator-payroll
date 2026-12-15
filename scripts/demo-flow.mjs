@@ -1,6 +1,6 @@
 // End-to-end demo on BSC testnet (chain 97). Testnet only — refuses mainnet.
 // Prereq: brand wallet funded with tBNB (faucet). Keys in ../../.keys (0600).
-import { createPublicClient, createWalletClient, http, keccak256, toHex, formatEther } from "viem";
+import { createPublicClient, createWalletClient, http, keccak256, toHex, formatEther, getAddress } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { readFileSync, writeFileSync } from "node:fs";
 import { createInstance } from "@zama-fhe/relayer-sdk/node";
@@ -25,15 +25,25 @@ if (bal === 0n) { console.error("BLOCKED: brand wallet has 0 tBNB — claim fauc
 
 const artifact = JSON.parse(readFileSync(new URL("../build/ConfidentialCreatorPayroll.json", import.meta.url), "utf8"));
 
-// 1. Deploy
-const deployHash = await brandWallet.deployContract({ abi: artifact.abi, bytecode: artifact.bytecode });
-const deployReceipt = await pub.waitForTransactionReceipt({ hash: deployHash });
-const contract = deployReceipt.contractAddress;
-console.log("deployed", contract, "tx", deployHash);
+// 1. Deploy (or reuse an existing deployment via CONTRACT_ADDRESS + DEPLOY_TX env,
+// so a mid-flow failure never forces a wasteful redeploy).
+// NOTE: relayer-sdk createEncryptedInput rejects lowercase addresses — always checksum.
+let deployHash = process.env.DEPLOY_TX || null;
+let contract = process.env.CONTRACT_ADDRESS ? getAddress(process.env.CONTRACT_ADDRESS) : null;
+if (!contract) {
+  deployHash = await brandWallet.deployContract({ abi: artifact.abi, bytecode: artifact.bytecode });
+  const deployReceipt = await pub.waitForTransactionReceipt({ hash: deployHash });
+  contract = getAddress(deployReceipt.contractAddress);
+}
+console.log("contract", contract, "deploy tx", deployHash);
 
-// fund creator for withdraw/disclose gas
-const fundHash = await brandWallet.sendTransaction({ to: creator.address, value: 2000000000000000n }); // 0.002 tBNB
-await pub.waitForTransactionReceipt({ hash: fundHash });
+// fund creator for withdraw/disclose gas (only if needed)
+const creatorBal = await pub.getBalance({ address: creator.address });
+if (creatorBal < 1000000000000000n) { // < 0.001 tBNB
+  const fundHash = await brandWallet.sendTransaction({ to: creator.address, value: 2000000000000000n }); // 0.002 tBNB
+  await pub.waitForTransactionReceipt({ hash: fundHash });
+  console.log("funded creator 0.002 tBNB, tx", fundHash);
+}
 
 const fhe = await createInstance({
   aclContractAddress: bscTestnet.aclContractAddress,
@@ -87,17 +97,21 @@ const payments = [];
 }
 
 // 4. Selective disclosure: creator lets auditor decrypt payment #0 only
+let discloseTx;
 {
   const hash = await creatorWallet.writeContract({ address: contract, abi: artifact.abi, functionName: "disclosePayment", args: [0n, auditor.address] });
   await pub.waitForTransactionReceipt({ hash });
+  discloseTx = hash;
   console.log("disclosePayment #0 -> auditor tx", hash);
 }
 
 // 5. Creator withdraws $500 (branchless debit)
+let withdrawTx;
 {
   const { handle, proof } = await encrypt64(parseUsdToMicro("500"), creator.address);
   const hash = await creatorWallet.writeContract({ address: contract, abi: artifact.abi, functionName: "withdraw", args: [handle, proof] });
   await pub.waitForTransactionReceipt({ hash });
+  withdrawTx = hash;
   console.log("withdraw tx", hash);
 }
 
@@ -109,7 +123,7 @@ const bundle = buildProofBundle({
 });
 writeFileSync(new URL("../proof-bundle-demo.json", import.meta.url), JSON.stringify(bundle, null, 1));
 writeFileSync(new URL("../config.json", import.meta.url), JSON.stringify({
-  contract, deployTx: deployHash, brand: brand.address, creator: creator.address, auditor: auditor.address, payments,
+  contract, deployTx: deployHash, discloseTx, withdrawTx, brand: brand.address, creator: creator.address, auditor: auditor.address, payments,
 }, null, 1));
 console.log("config.json + proof-bundle-demo.json written");
 console.log("DONE — explorer: https://testnet.bscscan.com/address/" + contract);

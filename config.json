@@ -1,1 +1,44 @@
-{"contract":null,"deployTx":null,"brand":"0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79","creator":"0x578b357984EFB9F35aDa88B861db59615a4D8925","auditor":"0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE","payments":[]}
+{
+ "contract": "0x58B2fA196e7fAEbFda4365aADE4c23388d7A0f75",
+ "deployTx": "0xd0237222e11079adbc4124c2d8f65162560a979c19e711a35298407efd8c4628",
+ "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+ "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+ "auditor": "0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE",
+ "payments": [
+  {
+   "paymentId": 0,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+   "commitment": "0xf7780e41fe82a5534c11b012e701425aacbdf0cf8e3d173cc5bfd1bc6f038061",
+   "txHash": "0xfdba50e85c0f6cddec8d096ccc821c29adfc6e4cc7680cbe19479cba7ff16812",
+   "memo": "Clip campaign #1",
+   "amountUsd": "1250"
+  },
+  {
+   "paymentId": 1,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+   "commitment": "0xa46832a5cf65789e06259ff8bc20822126b966be99f14b922b80250cb6f0f10f",
+   "txHash": "0x242922230652016bdbfe8b73352e93f35c121cffc2ea39614162042fcbeabe8c",
+   "memo": "December payroll (batch)"
+  },
+  {
+   "paymentId": 2,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE",
+   "commitment": "0x66147e5160964bf146b207cccf3d8ec23dec0476fecb56660f2da8a452ed4c5d",
+   "txHash": "0x242922230652016bdbfe8b73352e93f35c121cffc2ea39614162042fcbeabe8c",
+   "memo": "December payroll (batch)"
+  },
+  {
+   "paymentId": 3,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "commitment": "0x05efe7091dbc4495803162e854ce01cea22da5dea7f5297aeb1799b559a1d3db",
+   "txHash": "0x242922230652016bdbfe8b73352e93f35c121cffc2ea39614162042fcbeabe8c",
+   "memo": "December payroll (batch)"
+  }
+ ],
+ "discloseTx": "0xfc620951699fc9ea2ceda5df527270ca0fb9b7350259318166a582606c42796c",
+ "withdrawTx": "0x4af7e77a4146fb3c1e7a72b73125afa33f910dba32b0e8c1a3432bebf7855070"
+}

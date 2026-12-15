@@ -1,0 +1,16 @@
+{
+ "type": "confidential-creator-payroll/proof-bundle",
+ "version": 1,
+ "chainId": 97,
+ "contract": "0x58b2fa196e7faebfda4365aade4c23388d7a0f75",
+ "paymentId": 0,
+ "brand": "0xbe2fe6da3b2e1ea23bda88f69f1a3cce2e438e79",
+ "creator": "0x578b357984efb9f35ada88b861db59615a4d8925",
+ "amountMicroUsd": "1250000000",
+ "amountUsd": "1250",
+ "memo": "Clip campaign #1",
+ "commitment": "0xf7780e41fe82a5534c11b012e701425aacbdf0cf8e3d173cc5bfd1bc6f038061",
+ "txHash": "0xfdba50e85c0f6cddec8d096ccc821c29adfc6e4cc7680cbe19479cba7ff16812",
+ "disclosure": "Amount shared by the creator with one verifier. On-chain amount stays FHE-encrypted; verifier confirms via ACL-granted decryption of this payment handle only.",
+ "bundleHash": "a6bbec22fe66f6733c1605e326a054b9fb46d33a083aa81c6796736a38d0834d"
+}
