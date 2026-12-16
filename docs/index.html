@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidential Creator Payroll — private payroll on BNB Chain</title>
+<style>
+  :root{--bg:#0b0e14;--card:#131926;--line:#24304a;--text:#e8edf7;--muted:#93a3bd;--accent:#f0b90b;--ok:#2ecc71;--warn:#f39c12}
+  *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:2rem;margin:.2em 0}.sub{color:var(--muted);max-width:720px;line-height:1.55}
+  .badge{display:inline-block;padding:3px 10px;border:1px solid var(--line);border-radius:999px;font-size:.8rem;color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin:20px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h3{margin:.1em 0 .5em;font-size:1rem}.muted{color:var(--muted);font-size:.92rem;line-height:1.5}
+  code{word-break:break-all;font-size:.85em;color:#ffd75e}
+  table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+  .pill{padding:2px 8px;border-radius:999px;font-size:.75rem;border:1px solid var(--line)}
+  .live{color:var(--ok)}.warn{color:var(--warn)}
+  textarea{width:100%;min-height:110px;background:#0d1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}
+  button{background:var(--accent);color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+  .score{font-size:2.4rem;font-weight:800;color:var(--accent)}
+  a{color:#ffd75e}
+</style>
+<script>
+/* Static GitHub Pages demo (VPS suspended 16 Dec 2026): API responses are
+   labeled snapshots captured from the real server; run the repo locally
+   for live data. On-chain status snapshot captured 16 Dec 2026; tx links are live explorers. */
+(function(){const M={"status": "api/status.json", "rate-card": "api/rate-card.json", "embed": "api/embed.json", "health": "api/health.json"};const of=window.fetch.bind(window);
+window.fetch=function(u,o){try{const url=new URL(u,location.href);
+if(url.pathname.includes('/api/')){const key=url.pathname.split('/api/')[1];
+let f=M[key]; if(f&&typeof f==='object'){f=f[url.searchParams.get('address')]||f['*'];}
+if(f)return of(f,o);
+return Promise.resolve(new Response(JSON.stringify({error:'Static demo snapshot: this query needs the live server — clone the repo and run it locally (see README). Demo buttons work with captured data.'}),{status:503,headers:{'content-type':'application/json'}}));}
+}catch(e){} return of(u,o);};})();
+</script></head>
+<body>
+<div class="wrap">
+  <span class="badge">BNB Privacy Hackathon · Zama track · v2 ERC-7984 settled</span>
+  <h1>Confidential Creator Payroll</h1>
+  <p class="sub">Brands pay creators on BNB Smart Chain with the <b>amount encrypted on-chain</b> (Zama FHE).
+  The chain sees that a payment happened — never how much, never who earned more.
+  A creator can selectively disclose <b>one</b> payment to a sponsor or auditor as a rate-card proof,
+  while the rest of their history stays sealed.</p>
+
+  <div class="grid">
+    <div class="card"><h3>Live chain status</h3><div id="status" class="muted">Loading BSC testnet…</div></div>
+    <div class="card"><h3>Privacy score</h3><div class="score" id="score">–</div><div id="scoreNotes" class="muted"></div></div>
+    <div class="card"><h3>How disclosure works</h3><p class="muted">
+      1. Brand calls <code>pay()</code> / <code>payBatch()</code> with an FHE-encrypted amount.<br>
+      2. Creator balance + lifetime earnings update <i>under encryption</i>.<br>
+      3. <code>disclosePayment(id, auditor)</code> grants ACL decryption for that one handle only.<br>
+      4. Or the creator publishes just their lifetime total as a rate-card proof.</p></div>
+  </div>
+
+  <div class="card">
+    <h3>Demo payments (BSC testnet, amounts encrypted)</h3>
+    <div id="payments" class="muted">Loading…</div>
+  </div>
+
+
+  <div class="card" style="margin-top:14px">
+    <h3>v2 — ERC-7984 settlement (official Zama cUSDCMock) + auditor run total</h3>
+    <div id="v2" class="muted">Loading v2 settlement…</div>
+  </div>
+
+
+  <div class="card" style="margin-top:14px">
+    <h3>Try it with your wallet (BSC testnet)</h3>
+    <p class="muted">Connect an injected wallet, switch to BSC testnet (chain 97), then fund yourself:
+    mint 1,000 USDCMock → approve → wrap into confidential cUSDCMock → authorize the payroll
+    contract as operator. Every step is a real testnet transaction you sign; this page never holds keys.</p>
+    <p><button id="connectBtn">Connect wallet</button> <span id="walletOut" class="muted">not connected</span></p>
+    <p>
+      <button data-step="mint">1 · Mint 1,000 USDCMock</button>
+      <button data-step="approve">2 · Approve wrapper</button>
+      <button data-step="wrap">3 · Wrap → cUSDCMock</button>
+      <button data-step="operator">4 · Authorize payroll</button>
+    </p>
+    <p id="tryOut" class="muted"></p>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Embeddable rate-card proof widget</h3>
+      <p class="muted">A creator pastes this into a media kit. It shows only the disclosed
+      payment and re-verifies the commitment live on-chain. The rest of their history stays sealed.</p>
+      <iframe src="/widget" width="100%" height="300" style="border:0;border-radius:12px" loading="lazy" title="Verified rate-card proof"></iframe>
+    </div>
+    <div class="card"><h3>Embed code</h3>
+      <p class="muted">One line, any website:</p>
+      <textarea id="embed" readonly style="min-height:80px"></textarea>
+      <p class="muted">Creator profile: <a href="/creator/profile" target="_blank" rel="noopener">/creator/profile</a> ·
+      API: <a href="/api/rate-card" target="_blank" rel="noopener">/api/rate-card</a></p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Partner integrations — honest status</h3><div id="integrations" class="muted">Loading…</div></div>
+    <div class="card"><h3>Verify a proof bundle</h3>
+      <p class="muted">Paste a creator's selective-disclosure bundle. Hash integrity is checked here;
+      the verifier then cross-checks the on-chain commitment + ACL decryption.</p>
+      <textarea id="bundle" placeholder='{"type":"confidential-creator-payroll/proof-bundle", …}'></textarea>
+      <p><button id="verifyBtn">Verify bundle</button> <span id="verifyOut" class="muted"></span></p>
+    </div>
+  </div>
+
+  <p class="muted">Built by Vmousjr (vinonimous) · Contract: <code id="contract">—</code> ·
+  Amounts are micro-USD euint64 handles; memos are stored as hashes only; withdrawal is branchless
+  (<code>FHE.select</code>) so observers cannot tell success from insufficient balance.</p>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const short = a => a ? a.slice(0,8)+'…'+a.slice(-6) : '—';
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  $('contract').textContent = s.contract || 'deploy pending (faucet)';
+  $('status').innerHTML =
+    `Network: <b>${s.network}</b> (chain ${s.chainId})<br>` +
+    `Block: <b>${s.blockNumber ?? '—'}</b> · Chain live: <span class="${s.chainLive?'live':'warn'}">${s.chainLive?'yes':'no'}</span><br>` +
+    `Contract deployed: <span class="${s.contractDeployed?'live':'warn'}">${s.contractDeployed?'yes ('+s.contractCodeBytes+' bytes)':'pending tBNB faucet'}</span><br>` +
+    `Brand: <code>${short(s.brand)}</code> · Creator: <code>${short(s.creator)}</code>`;
+  $('score').textContent = s.privacy.score + '/100';
+  $('scoreNotes').innerHTML = s.privacy.notes.join('<br>');
+  if (s.payments && s.payments.length) {
+    $('payments').innerHTML = '<table><tr><th>#</th><th>Brand → Creator</th><th>Amount</th><th>Commitment</th><th>Tx</th></tr>' +
+      s.payments.map(p=>`<tr><td>${p.paymentId}</td><td><code>${short(p.brand)}</code> → <code>${short(p.creator)}</code></td>`+
+      `<td><span class="pill">🔒 FHE encrypted</span></td><td><code>${short(p.commitment)}</code></td>`+
+      `<td>${p.txHash?`<a href="https://testnet.bscscan.com/tx/${p.txHash}" target="_blank" rel="noopener">${short(p.txHash)}</a>`:'—'}</td></tr>`).join('') + '</table>' +
+      `<p class="muted">Full flow on BSC testnet — deploy: ${s.deployTx?`<a href="https://testnet.bscscan.com/tx/${s.deployTx}" target="_blank" rel="noopener">${short(s.deployTx)}</a>`:'—'}` +
+      ` · selective disclosure (payment #0 → auditor): ${s.discloseTx?`<a href="https://testnet.bscscan.com/tx/${s.discloseTx}" target="_blank" rel="noopener">${short(s.discloseTx)}</a>`:'—'}` +
+      ` · branchless withdraw: ${s.withdrawTx?`<a href="https://testnet.bscscan.com/tx/${s.withdrawTx}" target="_blank" rel="noopener">${short(s.withdrawTx)}</a>`:'—'}</p>`;
+  } else {
+    $('payments').innerHTML = 'No demo payments yet — contract deploy is queued behind the BSC testnet faucet (captcha-gated). ' +
+      'The full flow (deploy → encrypted pay → batch → disclose → withdraw) is scripted in <code>scripts/demo-flow.mjs</code> and runs the moment tBNB lands.';
+  }
+  const i = s.integrations;
+  $('integrations').innerHTML =
+    `<b>Zama FHE</b> <span class="pill live">${i.zama.status}</span><br>${i.zama.detail}<br><br>` +
+    `<b>Privacy Pools</b> <span class="pill warn">${i.privacyPools.status}</span><br>${i.privacyPools.detail}<br>` +
+    `Relayer live: ${i.privacyPools.relayerLive?'yes':'no'}${i.privacyPools.relayerChains?' ('+i.privacyPools.relayerChains.join(', ')+')':''}<br><br>` +
+    `<b>AnomaPay</b> <span class="pill warn">${i.anomaPay.status}</span><br>${i.anomaPay.detail}`;
+}).catch(e=>{ $('status').textContent = 'Status failed: '+e.message; });
+
+$('verifyBtn').onclick = async () => {
+  try {
+    const bundle = JSON.parse($('bundle').value);
+    const r = await fetch('/api/verify-proof',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(bundle)});
+    const j = await r.json();
+    $('verifyOut').innerHTML = j.ok ? '<span class="live">✓ '+j.reason+'</span>' : '<span class="warn">✗ '+j.reason+'</span>';
+  } catch(e){ $('verifyOut').textContent = 'Invalid JSON: '+e.message; }
+};
+
+fetch('/api/embed').then(r=>r.json()).then(j=>{$('embed').value=j.snippet}).catch(()=>{});
+fetch('/api/status').then(r=>r.json()).then(s=>{
+  const v=s.v2, el=$('v2'); if(!v){el.textContent='v2 settlement pending.';return;}
+  const tx=(label,h)=>h?`${label}: <a href="https://testnet.bscscan.com/tx/${h}" target="_blank" rel="noopener">${short(h)}</a>`:'';
+  const d=v.decryptionProofs||{};
+  el.innerHTML=
+   `Payroll v2 contract <a href="https://testnet.bscscan.com/address/${v.contract}" target="_blank" rel="noopener"><code>${v.contract}</code></a> `+
+   `(${v.contractDeployed?'deployed':'checking'}, ${v.paymentCountOnChain??'—'} payments on-chain)<br>`+
+   `Settlement token: official Zama <b>cUSDCMock</b> <code>${short(v.settlementToken)}</code> (ERC-7984, underlying USDCMock, 6dp, rate 1)<br>`+
+   [tx('wrap',v.txs.wrap),tx('paySettled $1,250',v.txs.paySettled),tx('payBatchSettled run',v.txs.payBatchSettled),
+    tx('disclose run total',v.txs.discloseRunTotal),tx('unwrap $500',v.unwrap&&v.unwrap.tx),tx('finalizeUnwrap',v.unwrap&&v.unwrap.finalizeTx)]
+    .filter(Boolean).join(' · ')+'<br><br>'+
+   `<b>ACL decryption proofs (relayer userDecrypt):</b><br>`+
+   `Creator decrypts own payment #0: <b>$${Number(d.creatorPayment0MicroUsd)/1e6}</b> · `+
+   `Auditor decrypts run total only: <b>$${Number(d.auditorRunTotalMicroUsd)/1e6}</b> · `+
+   `Creator cUSDCMock balance: <b>$${Number(d.creatorCUsdcBalanceMicroUsd)/1e6}</b><br>`+
+   `Auditor on undisclosed payment #1: <span class="warn">${d.auditorUndisclosedPayment1||'—'}</span>`;
+}).catch(e=>{$('v2').textContent='v2 status failed: '+e.message});
+
+// --- wallet try-it (raw calldata, no keys ever touch this page) ---
+const USDCMOCK='0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC';
+const CUSDCMOCK='0xbD875FBC6048461f703691793049Da082CeF9e78';
+let PAYROLL_V2=null, account=null;
+fetch('/api/status').then(r=>r.json()).then(s=>{PAYROLL_V2=s.v2&&s.v2.contract}).catch(()=>{});
+const pad=(hex)=>hex.replace(/^0x/,'').padStart(64,'0');
+const addrWord=(a)=>pad(a.toLowerCase());
+const uintWord=(n)=>pad(BigInt(n).toString(16));
+async function ensureChain(){
+  try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:'0x61'}]});}
+  catch(e){ if(e.code===4902){await window.ethereum.request({method:'wallet_addEthereumChain',params:[{chainId:'0x61',chainName:'BNB Smart Chain Testnet',nativeCurrency:{name:'tBNB',symbol:'tBNB',decimals:18},rpcUrls:['https://bsc-testnet.bnbchain.org'],blockExplorerUrls:['https://testnet.bscscan.com']}]});} else throw e; }
+}
+$('connectBtn').onclick=async()=>{
+  const out=$('walletOut');
+  if(!window.ethereum){out.textContent='No injected wallet found — install MetaMask or open in a wallet browser.';return;}
+  try{ await ensureChain();
+    const accts=await window.ethereum.request({method:'eth_requestAccounts'});
+    account=accts[0]; out.innerHTML='connected <code>'+account+'</code> on BSC testnet';
+  }catch(e){out.textContent='Connect failed: '+e.message;}
+};
+document.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=async()=>{
+  const out=$('tryOut');
+  if(!account){out.textContent='Connect your wallet first.';return;}
+  const amt=1000n*1000000n; // 1,000 USD, 6 decimals
+  const steps={
+    mint:{to:USDCMOCK,data:'0x40c10f19'+addrWord(account)+uintWord(amt)},
+    approve:{to:USDCMOCK,data:'0x095ea7b3'+addrWord(CUSDCMOCK)+uintWord(amt)},
+    wrap:{to:CUSDCMOCK,data:'0xbf376c7a'+addrWord(account)+uintWord(amt)},
+    operator:{to:CUSDCMOCK,data:'0xd4febb96'+addrWord(PAYROLL_V2)+uintWord(Math.floor(Date.now()/1000)+7*24*3600)},
+  };
+  const step=steps[btn.dataset.step];
+  if(btn.dataset.step==='operator'&&!PAYROLL_V2){out.textContent='Payroll v2 address still loading — retry in a second.';return;}
+  try{ out.textContent='Waiting for wallet signature…';
+    const hash=await window.ethereum.request({method:'eth_sendTransaction',params:[{from:account,to:step.to,data:step.data}]});
+    out.innerHTML=btn.dataset.step+' tx: <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/'+hash+'">'+hash+'</a>';
+  }catch(e){out.textContent='Transaction failed: '+e.message;}
+});
+</script>
+</body>
+</html>

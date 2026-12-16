@@ -1,0 +1,154 @@
+{
+ "chainId": 97,
+ "network": "BNB Smart Chain Testnet",
+ "contract": "0x58B2fA196e7fAEbFda4365aADE4c23388d7A0f75",
+ "deployTx": "0xd0237222e11079adbc4124c2d8f65162560a979c19e711a35298407efd8c4628",
+ "discloseTx": "0xfc620951699fc9ea2ceda5df527270ca0fb9b7350259318166a582606c42796c",
+ "withdrawTx": "0x4af7e77a4146fb3c1e7a72b73125afa33f910dba32b0e8c1a3432bebf7855070",
+ "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+ "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+ "auditor": "0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE",
+ "blockNumber": 148804497,
+ "chainLive": true,
+ "contractDeployed": true,
+ "contractCodeBytes": 5764,
+ "payments": [
+  {
+   "paymentId": 0,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+   "commitment": "0xf7780e41fe82a5534c11b012e701425aacbdf0cf8e3d173cc5bfd1bc6f038061",
+   "txHash": "0xfdba50e85c0f6cddec8d096ccc821c29adfc6e4cc7680cbe19479cba7ff16812",
+   "memo": "Clip campaign #1",
+   "amountUsd": "1250"
+  },
+  {
+   "paymentId": 1,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+   "commitment": "0xa46832a5cf65789e06259ff8bc20822126b966be99f14b922b80250cb6f0f10f",
+   "txHash": "0x242922230652016bdbfe8b73352e93f35c121cffc2ea39614162042fcbeabe8c",
+   "memo": "December payroll (batch)"
+  },
+  {
+   "paymentId": 2,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE",
+   "commitment": "0x66147e5160964bf146b207cccf3d8ec23dec0476fecb56660f2da8a452ed4c5d",
+   "txHash": "0x242922230652016bdbfe8b73352e93f35c121cffc2ea39614162042fcbeabe8c",
+   "memo": "December payroll (batch)"
+  },
+  {
+   "paymentId": 3,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "commitment": "0x05efe7091dbc4495803162e854ce01cea22da5dea7f5297aeb1799b559a1d3db",
+   "txHash": "0x242922230652016bdbfe8b73352e93f35c121cffc2ea39614162042fcbeabe8c",
+   "memo": "December payroll (batch)"
+  }
+ ],
+ "privacy": {
+  "score": 100,
+  "notes": [
+   "+40 amounts FHE-encrypted on-chain",
+   "+15 batch payroll hides per-creator ranking",
+   "+25 per-payment selective disclosure (ACL)",
+   "+10 memo stored as hash only",
+   "+10 lifetime totals stay encrypted"
+  ]
+ },
+ "integrations": {
+  "zama": {
+   "status": "live",
+   "detail": "FHE coprocessor on BSC testnet (chain 97), @fhevm/solidity 0.14.9 ZamaBscConfig, relayer.testnet.zama.org"
+  },
+  "privacyPools": {
+   "status": "config-ready",
+   "detail": "v2 SDK @0xbow/privacy-pools-v2-sdk; BSC mainnet pool + Sepolia dev deployment; ASP/relayer checked live below",
+   "relayerLive": false
+  },
+  "anomaPay": {
+   "status": "awaiting-credentials",
+   "detail": "@anomaorg/anoma-app-sdk keyring works locally; backend/indexer need Heliax credentials (request drafted, Discord route); BSC mainnet only, no BSC testnet"
+  }
+ },
+ "v2": {
+  "version": "2.0.0",
+  "contract": "0xBeD1f39e042E2b5038F2439D2F089aaA344Ef371",
+  "settlementToken": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "underlyingToken": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "txs": {
+   "wrap": "0xf22b29b93804f1287039b74e46898ca0c2571cf2736da1c15bfa17bce4432fd8",
+   "deploy": "0xb785f21790cbf44ec5c1d8c6c6bf9f8bf670046c31429a2f9f03c6a2585b9428",
+   "setOperator": "0x220f3ced978c158f2cca1a5f4f7fd812e7f80309da9e11c4ad1211061c656ec8",
+   "paySettled": "0x831a8a466165c03f5b03ec00e9816bd323bd3d9faf97b01a3fcdf10db7094fe8",
+   "payBatchSettled": "0x61629770ca1e2a627fd79a0222ac5c323764391b41824fe330481ad939171ea2",
+   "discloseRunTotal": "0x95016ec891c99e0dee042dcb39637ce75fd5a6e88bdc66a09ca9058ab864b87a",
+   "disclosePayment": "0xec9e87b099c8419d147aceb563c65091433d617d1ec21ea029622ea6bb9a1ed2",
+   "unwrap": "0xd6ca06e01a4f7884eb2f0e73c8ca7e176afa8e00ff4d506a441d405ab814759f",
+   "finalizeUnwrap": "0xc14a7b14272b1cad21ad7bc0bea7a4e4d5e5daa6ac2506c2f32d28d92bf51c2d"
+  },
+  "payments": [
+   {
+    "paymentId": 0,
+    "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+    "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+    "amountHandle": "0x96d8d2ad14f4f6ff72a30fd5936af23896c49cb4b0ff00000000000000610500",
+    "commitment": "0xd353c68d7b3e752c77ecd953375c69cb5d0f3ca1ee06ddb33c8479e7fae487f8",
+    "settled": true,
+    "runId": "0"
+   },
+   {
+    "paymentId": 1,
+    "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+    "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+    "amountHandle": "0x9d1b514c5c814c6c3632e4f37002e9ace0af5f1286ff00000000000000610500",
+    "commitment": "0x6ddb0da449d27c9ebe4cfe12201692568aa5eb874edcb7007b44dcc458bdb63b",
+    "settled": true,
+    "runId": "1"
+   },
+   {
+    "paymentId": 2,
+    "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+    "creator": "0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE",
+    "amountHandle": "0xb21cd7f521741e93d1535076fe35179c1982a44699ff00000000000000610500",
+    "commitment": "0xc5f53ceca93a542ffc7f43007ca268dfae8f982c1175142af3c239d7674bcdcd",
+    "settled": true,
+    "runId": "1"
+   },
+   {
+    "paymentId": 3,
+    "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+    "creator": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+    "amountHandle": "0x6cee7435edc2abc4fdd1bc4f8eccf83306be15dd57ff00000000000000610500",
+    "commitment": "0xbc87202881a8ebb6fce2f312e0e6279fe2391b18a9c25ea5604ba8c958e9455b",
+    "settled": true,
+    "runId": "1"
+   }
+  ],
+  "run": {
+   "runId": 1,
+   "totalHandle": "0x3449e78184d9a5d150737962f5d8b82eef24d4e3bbff00000000000000610500",
+   "count": "3",
+   "settled": true
+  },
+  "decryptionProofs": {
+   "creatorPayment0MicroUsd": "1250000000",
+   "auditorRunTotalMicroUsd": "2750000000",
+   "auditorPayment0MicroUsd": "1250000000",
+   "auditorUndisclosedPayment1": "denied: User address 0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE is not authorized to user decrypt handle 0x9d1b514c5c814c6c3632e4f37002e9ace0af5f1286ff00000000000000610",
+   "creatorCUsdcBalanceMicroUsd": "2050000000"
+  },
+  "unwrap": {
+   "attempted": true,
+   "tx": "0xd6ca06e01a4f7884eb2f0e73c8ca7e176afa8e00ff4d506a441d405ab814759f",
+   "requestId": "0x444527f82a102b3f3a2c71b237fbc9eb4888de55a9ff00000000000000610500",
+   "clearMicroUsd": "500000000",
+   "finalizeTx": "0xc14a7b14272b1cad21ad7bc0bea7a4e4d5e5daa6ac2506c2f32d28d92bf51c2d",
+   "creatorUsdcMockBalance": "500000000"
+  },
+  "note": "ERC-7984 settled payroll on official Zama cUSDCMock wrapper (BSC testnet)",
+  "contractDeployed": true,
+  "paymentCountOnChain": 4
+ }
+}

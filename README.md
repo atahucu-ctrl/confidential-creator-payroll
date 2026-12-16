@@ -6,7 +6,7 @@ Private payroll for creators on **BNB Smart Chain** — amounts stay **FHE-encry
 Built for the **BNB Privacy Hackathon** (HackQuest) — Zama, Privacy Pools, and AnomaPay tracks.
 Builder: **Vmousjr (vinonimous)**.
 
-- **Live demo:** https://changed-graduated-collections-backing.trycloudflare.com
+- **Live demo:** https://atahucu-ctrl.github.io/confidential-creator-payroll/ (static snapshot demo on GitHub Pages; run locally for live data)
   (quick-tunnel URL can rotate; recheck `tunnel.log` on the VPS before submitting)
 - **Network:** BNB Smart Chain Testnet (chain 97) — testnet only, no mainnet funds.
 

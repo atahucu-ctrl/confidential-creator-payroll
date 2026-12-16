@@ -1,0 +1,36 @@
+{
+ "ok": true,
+ "card": {
+  "type": "confidential-creator-payroll/rate-card",
+  "version": 2,
+  "creatorName": "Vmousjr",
+  "creator": "0x578b357984efb9f35ada88b861db59615a4d8925",
+  "brand": "0xbe2fe6da3b2e1ea23bda88f69f1a3cce2e438e79",
+  "amountUsd": "1250",
+  "amountMicroUsd": "1250000000",
+  "memo": "Clip campaign #1 (settled)",
+  "chainId": 97,
+  "contract": "0xbed1f39e042e2b5038f2439d2f089aaa344ef371",
+  "paymentId": 0,
+  "commitment": "0xd353c68d7b3e752c77ecd953375c69cb5d0f3ca1ee06ddb33c8479e7fae487f8",
+  "txHash": "0x831a8a466165c03f5b03ec00e9816bd323bd3d9faf97b01a3fcdf10db7094fe8",
+  "settled": true,
+  "settlementToken": "0xbd875fbc6048461f703691793049da082cef9e78",
+  "bundleHash": "f6a67e175d434a2b548b2d61ad61161c3a5fe34c32c9b1949b77f28c4c50b982",
+  "claim": "Paid $1250 for \"Clip campaign #1 (settled)\" — amount FHE-encrypted on-chain, disclosed by the creator for this proof only. Other payments stay sealed.",
+  "cardHash": "333701e5ed0be23df2c2e4cd79e70ed7184d598436237af3cab9f9c5b72080c0"
+ },
+ "cardCheck": {
+  "ok": true,
+  "reason": "card intact; verify commitment live on-chain before trusting"
+ },
+ "onChain": {
+  "checked": true,
+  "brand": "0xbe2fe6da3b2e1ea23bda88f69f1a3cce2e438e79",
+  "creator": "0x578b357984efb9f35ada88b861db59615a4d8925",
+  "commitment": "0xd353c68d7b3e752c77ecd953375c69cb5d0f3ca1ee06ddb33c8479e7fae487f8",
+  "settled": true,
+  "commitmentMatches": true,
+  "creatorMatches": true
+ }
+}
