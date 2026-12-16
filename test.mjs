@@ -1,5 +1,5 @@
 import assert from "node:assert";
-import { buildProofBundle, verifyProofBundle, formatMicroUsd, parseUsdToMicro, privacyScore, canonicalize } from "./lib.mjs";
+import { buildProofBundle, verifyProofBundle, formatMicroUsd, parseUsdToMicro, privacyScore, canonicalize, buildRateCard, verifyRateCard, rateCardEmbedSnippet } from "./lib.mjs";
 
 let n = 0;
 const t = (name, fn) => { fn(); n++; console.log("ok", name); };
@@ -53,4 +53,25 @@ t("privacy score explainable + bounded", () => {
   assert.ok(pub.notes.length >= 4);
 });
 
+
+t("rate card builds from valid bundle and verifies", () => {
+  const card = buildRateCard({ bundle, creatorName: "Vmousjr", settled: true, settlementToken: "0xbD875FBC6048461f703691793049Da082CeF9e78" });
+  assert.equal(verifyRateCard(card).ok, true);
+  assert.equal(card.amountUsd, "1250");
+  assert.equal(card.settled, true);
+});
+
+t("tampered rate card fails; invalid bundle refused", () => {
+  const card = buildRateCard({ bundle, creatorName: "Vmousjr", settled: true });
+  assert.equal(verifyRateCard({ ...card, amountUsd: "9999" }).ok, false);
+  assert.throws(() => buildRateCard({ bundle: { ...bundle, amountMicroUsd: "1" } }));
+});
+
+t("embed snippet is a single iframe pointing at /widget", () => {
+  const html = rateCardEmbedSnippet("https://demo.example/", "0xabc");
+  assert.ok(html.startsWith("<iframe"));
+  assert.ok(html.includes("https://demo.example/widget?creator=0xabc"));
+});
+
 console.log(`\n${n}/${n} tests passed`);
+

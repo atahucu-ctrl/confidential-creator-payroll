@@ -81,3 +81,53 @@ export function privacyScore({ amountsEncrypted, batchUsed, selectiveDisclosure,
   else notes.push("+0 lifetime total public (creator opt-in rate-card proof)");
   return { score, notes };
 }
+
+/**
+ * Embeddable rate-card proof (v2): what a creator pastes into a media kit.
+ * It carries ONLY the disclosed payment — never the rest of the history —
+ * plus everything a sponsor needs to verify it against the chain:
+ * contract, paymentId, commitment, settlement tx. The widget re-checks
+ * the commitment live via /api/rate-card before showing a green badge.
+ */
+export function buildRateCard({ bundle, creatorName, settled, settlementToken }) {
+  const check = verifyProofBundle(bundle);
+  if (!check.ok) throw new Error("cannot build rate card from invalid bundle: " + check.reason);
+  const card = {
+    type: "confidential-creator-payroll/rate-card",
+    version: 2,
+    creatorName: creatorName || "Creator",
+    creator: bundle.creator,
+    brand: bundle.brand,
+    amountUsd: bundle.amountUsd,
+    amountMicroUsd: bundle.amountMicroUsd,
+    memo: bundle.memo,
+    chainId: bundle.chainId,
+    contract: bundle.contract,
+    paymentId: bundle.paymentId,
+    commitment: bundle.commitment,
+    txHash: bundle.txHash,
+    settled: Boolean(settled),
+    settlementToken: settlementToken ? settlementToken.toLowerCase() : null,
+    bundleHash: bundle.bundleHash,
+    claim: `Paid $${bundle.amountUsd} for "${bundle.memo}" — amount FHE-encrypted on-chain, ` +
+      `disclosed by the creator for this proof only. Other payments stay sealed.`,
+  };
+  card.cardHash = sha256Hex(canonicalize(card));
+  return card;
+}
+
+export function verifyRateCard(card) {
+  if (!card || typeof card !== "object") return { ok: false, reason: "not an object" };
+  const { cardHash, ...rest } = card;
+  if (!cardHash) return { ok: false, reason: "missing cardHash" };
+  if (sha256Hex(canonicalize(rest)) !== cardHash) return { ok: false, reason: "hash mismatch — card was modified" };
+  if (rest.type !== "confidential-creator-payroll/rate-card") return { ok: false, reason: "unknown card type" };
+  if (formatMicroUsd(rest.amountMicroUsd) !== rest.amountUsd) return { ok: false, reason: "amountUsd does not match amountMicroUsd" };
+  return { ok: true, reason: "card intact; verify commitment live on-chain before trusting" };
+}
+
+/** One-line iframe embed a creator drops into any media-kit page. */
+export function rateCardEmbedSnippet(baseUrl, creator) {
+  const src = `${String(baseUrl).replace(/\/$/, "")}/widget?creator=${encodeURIComponent(creator)}`;
+  return `<iframe src="${src}" width="360" height="220" style="border:0;border-radius:14px" loading="lazy" title="Verified rate-card proof"></iframe>`;
+}

@@ -1,13 +1,14 @@
 {
  "name": "confidential-creator-payroll",
- "version": "1.0.0",
+ "version": "2.0.0",
  "description": "Private creator payroll on BNB Chain: FHE-encrypted amounts (Zama), selective-disclosure proof bundles, Privacy Pools + AnomaPay integration paths.",
  "main": "index.js",
  "scripts": {
   "start": "node server.js",
   "test": "node test.mjs",
   "compile": "node scripts/compile.mjs",
-  "demo": "node scripts/demo-flow.mjs"
+  "demo": "node scripts/demo-flow.mjs",
+  "demo:v2": "node scripts/settlement-flow.mjs"
  },
  "keywords": [],
  "author": "",

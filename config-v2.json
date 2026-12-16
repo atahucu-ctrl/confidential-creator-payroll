@@ -1,0 +1,96 @@
+{
+ "version": "2.0.0",
+ "chainId": 97,
+ "contract": "0xBeD1f39e042E2b5038F2439D2F089aaA344Ef371",
+ "settlementToken": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+ "underlyingToken": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+ "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+ "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+ "auditor": "0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE",
+ "txs": {
+  "wrap": "0xf22b29b93804f1287039b74e46898ca0c2571cf2736da1c15bfa17bce4432fd8",
+  "deploy": "0xb785f21790cbf44ec5c1d8c6c6bf9f8bf670046c31429a2f9f03c6a2585b9428",
+  "setOperator": "0x220f3ced978c158f2cca1a5f4f7fd812e7f80309da9e11c4ad1211061c656ec8",
+  "paySettled": "0x831a8a466165c03f5b03ec00e9816bd323bd3d9faf97b01a3fcdf10db7094fe8",
+  "payBatchSettled": "0x61629770ca1e2a627fd79a0222ac5c323764391b41824fe330481ad939171ea2",
+  "discloseRunTotal": "0x95016ec891c99e0dee042dcb39637ce75fd5a6e88bdc66a09ca9058ab864b87a",
+  "disclosePayment": "0xec9e87b099c8419d147aceb563c65091433d617d1ec21ea029622ea6bb9a1ed2",
+  "unwrap": "0xd6ca06e01a4f7884eb2f0e73c8ca7e176afa8e00ff4d506a441d405ab814759f",
+  "finalizeUnwrap": "0xc14a7b14272b1cad21ad7bc0bea7a4e4d5e5daa6ac2506c2f32d28d92bf51c2d"
+ },
+ "payments": [
+  {
+   "paymentId": 0,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+   "amountHandle": "0x96d8d2ad14f4f6ff72a30fd5936af23896c49cb4b0ff00000000000000610500",
+   "commitment": "0xd353c68d7b3e752c77ecd953375c69cb5d0f3ca1ee06ddb33c8479e7fae487f8",
+   "settled": true,
+   "runId": "0"
+  },
+  {
+   "paymentId": 1,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x578b357984EFB9F35aDa88B861db59615a4D8925",
+   "amountHandle": "0x9d1b514c5c814c6c3632e4f37002e9ace0af5f1286ff00000000000000610500",
+   "commitment": "0x6ddb0da449d27c9ebe4cfe12201692568aa5eb874edcb7007b44dcc458bdb63b",
+   "settled": true,
+   "runId": "1"
+  },
+  {
+   "paymentId": 2,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE",
+   "amountHandle": "0xb21cd7f521741e93d1535076fe35179c1982a44699ff00000000000000610500",
+   "commitment": "0xc5f53ceca93a542ffc7f43007ca268dfae8f982c1175142af3c239d7674bcdcd",
+   "settled": true,
+   "runId": "1"
+  },
+  {
+   "paymentId": 3,
+   "brand": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "creator": "0xbE2FE6Da3B2E1EA23bDA88f69F1a3cCe2e438E79",
+   "amountHandle": "0x6cee7435edc2abc4fdd1bc4f8eccf83306be15dd57ff00000000000000610500",
+   "commitment": "0xbc87202881a8ebb6fce2f312e0e6279fe2391b18a9c25ea5604ba8c958e9455b",
+   "settled": true,
+   "runId": "1"
+  }
+ ],
+ "run": {
+  "runId": 1,
+  "totalHandle": "0x3449e78184d9a5d150737962f5d8b82eef24d4e3bbff00000000000000610500",
+  "count": "3",
+  "settled": true
+ },
+ "decryptionProofs": {
+  "creatorPayment0MicroUsd": "1250000000",
+  "auditorRunTotalMicroUsd": "2750000000",
+  "auditorPayment0MicroUsd": "1250000000",
+  "auditorUndisclosedPayment1": "denied: User address 0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE is not authorized to user decrypt handle 0x9d1b514c5c814c6c3632e4f37002e9ace0af5f1286ff00000000000000610",
+  "creatorCUsdcBalanceMicroUsd": "2050000000"
+ },
+ "unwrap": {
+  "attempted": true,
+  "tx": "0xd6ca06e01a4f7884eb2f0e73c8ca7e176afa8e00ff4d506a441d405ab814759f",
+  "requestId": "0x444527f82a102b3f3a2c71b237fbc9eb4888de55a9ff00000000000000610500",
+  "clearMicroUsd": "500000000",
+  "finalizeTx": "0xc14a7b14272b1cad21ad7bc0bea7a4e4d5e5daa6ac2506c2f32d28d92bf51c2d",
+  "creatorUsdcMockBalance": "500000000"
+ },
+ "proofBundle": {
+  "type": "confidential-creator-payroll/proof-bundle",
+  "version": 1,
+  "chainId": 97,
+  "contract": "0xbed1f39e042e2b5038f2439d2f089aaa344ef371",
+  "paymentId": 0,
+  "brand": "0xbe2fe6da3b2e1ea23bda88f69f1a3cce2e438e79",
+  "creator": "0x578b357984efb9f35ada88b861db59615a4d8925",
+  "amountMicroUsd": "1250000000",
+  "amountUsd": "1250",
+  "memo": "Clip campaign #1 (settled)",
+  "commitment": "0xd353c68d7b3e752c77ecd953375c69cb5d0f3ca1ee06ddb33c8479e7fae487f8",
+  "txHash": "0x831a8a466165c03f5b03ec00e9816bd323bd3d9faf97b01a3fcdf10db7094fe8",
+  "disclosure": "Amount shared by the creator with one verifier. On-chain amount stays FHE-encrypted; verifier confirms via ACL-granted decryption of this payment handle only.",
+  "bundleHash": "f6a67e175d434a2b548b2d61ad61161c3a5fe34c32c9b1949b77f28c4c50b982"
+ }
+}

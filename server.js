@@ -2,13 +2,14 @@
 // Reads BSC testnet live; never holds keys, never signs.
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
-import { verifyProofBundle, privacyScore } from "./lib.mjs";
+import { verifyProofBundle, privacyScore, buildRateCard, verifyRateCard, rateCardEmbedSnippet } from "./lib.mjs";
 
 const PORT = process.env.PORT || 8797;
 const RPC = process.env.BSC_TESTNET_RPC || "https://bsc-testnet.bnbchain.org";
-const config = existsSync(new URL("./config.json", import.meta.url))
-  ? JSON.parse(readFileSync(new URL("./config.json", import.meta.url), "utf8"))
-  : { contract: null, deployTx: null, brand: null, creator: null, payments: [] };
+const loadJson = (name, fallback) => existsSync(new URL(name, import.meta.url))
+  ? JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")) : fallback;
+const config = loadJson("./config.json", { contract: null, deployTx: null, brand: null, creator: null, payments: [] });
+const configV2 = loadJson("./config-v2.json", null);
 
 async function rpc(method, params = []) {
   const r = await fetch(RPC, {
@@ -52,21 +53,71 @@ async function status() {
     out.integrations.privacyPools.relayerLive = r.ok;
     out.integrations.privacyPools.relayerChains = (j.chains || []).map((c) => c.name);
   } catch { out.integrations.privacyPools.relayerLive = false; }
+  if (configV2) {
+    out.v2 = {
+      version: configV2.version, contract: configV2.contract,
+      settlementToken: configV2.settlementToken, underlyingToken: configV2.underlyingToken,
+      txs: configV2.txs, payments: configV2.payments, run: configV2.run,
+      decryptionProofs: configV2.decryptionProofs, unwrap: configV2.unwrap,
+      note: "ERC-7984 settled payroll on official Zama cUSDCMock wrapper (BSC testnet)",
+    };
+    if (out.chainLive) {
+      try {
+        const code = await rpc("eth_getCode", [configV2.contract, "latest"]);
+        out.v2.contractDeployed = code && code !== "0x";
+        const count = await rpc("eth_call", [{ to: configV2.contract, data: "0x0937e68a" }, "latest"]);
+        out.v2.paymentCountOnChain = parseInt(count, 16);
+      } catch { out.v2.contractDeployed = false; }
+    }
+  }
   return out;
 }
 
 const html = readFileSync(new URL("./public/index.html", import.meta.url), "utf8");
+const widgetHtml = existsSync(new URL("./public/widget.html", import.meta.url))
+  ? readFileSync(new URL("./public/widget.html", import.meta.url), "utf8") : "<p>widget pending</p>";
+
+// Live rate-card check: bundle hash + on-chain commitment must both match.
+async function rateCard() {
+  if (!configV2?.proofBundle) return { ok: false, reason: "v2 settlement not recorded yet" };
+  const card = buildRateCard({ bundle: configV2.proofBundle, creatorName: "Vmousjr", settled: true, settlementToken: configV2.settlementToken });
+  const cardCheck = verifyRateCard(card);
+  let onChain = { checked: false };
+  try {
+    const data = "0x3280a836" + BigInt(card.paymentId).toString(16).padStart(64, "0"); // getPayment(uint256)
+    const raw = await rpc("eth_call", [{ to: configV2.contract, data }, "latest"]);
+    const words = raw.slice(2).match(/.{64}/g) || [];
+    // returns: brand, creator, amountHandle, commitment, timestamp, disclosedPublic, settled, runId
+    onChain = {
+      checked: true,
+      brand: "0x" + words[0].slice(24), creator: "0x" + words[1].slice(24),
+      commitment: "0x" + words[3], settled: parseInt(words[6], 16) === 1,
+      commitmentMatches: ("0x" + words[3]).toLowerCase() === card.commitment.toLowerCase(),
+      creatorMatches: ("0x" + words[1].slice(24)).toLowerCase() === card.creator.toLowerCase(),
+    };
+  } catch (e) { onChain = { checked: false, error: e.message }; }
+  return { ok: cardCheck.ok && onChain.commitmentMatches && onChain.creatorMatches && onChain.settled, card, cardCheck, onChain };
+}
 
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
   const json = (code, obj) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(obj, null, 1)); };
   try {
-    if (url.pathname === "/api/health") return json(200, { ok: true, app: "confidential-creator-payroll", version: "1.0.0" });
+    if (url.pathname === "/api/health") return json(200, { ok: true, app: "confidential-creator-payroll", version: configV2 ? "2.0.0" : "1.0.0" });
     if (url.pathname === "/api/status") return json(200, await status());
     if (url.pathname === "/api/verify-proof" && req.method === "POST") {
       let body = "";
       for await (const chunk of req) body += chunk;
       return json(200, verifyProofBundle(JSON.parse(body || "{}")));
+    }
+    if (url.pathname === "/api/rate-card") return json(200, await rateCard());
+    if (url.pathname === "/api/embed") {
+      const base = `${req.headers["x-forwarded-proto"] || "http"}://${req.headers.host}`;
+      return json(200, { snippet: rateCardEmbedSnippet(base, configV2?.creator || config.creator || "") });
+    }
+    if (url.pathname === "/widget" || url.pathname.startsWith("/creator/")) {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      return res.end(widgetHtml);
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
