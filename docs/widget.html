@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verified rate-card proof — Confidential Creator Payroll</title>
+<style>
+ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b0e14;color:#e8edf7}
+ .card{max-width:520px;margin:14px auto;background:#131926;border:1px solid #24304a;border-radius:14px;padding:18px}
+ .badge{display:inline-block;padding:3px 10px;border:1px solid #24304a;border-radius:999px;font-size:.78rem;color:#f0b90b}
+ .amount{font-size:2.1rem;font-weight:800;margin:.25em 0;color:#ffd75e}
+ .muted{color:#93a3bd;font-size:.9rem;line-height:1.55} code{word-break:break-all;font-size:.82em;color:#ffd75e}
+ .ok{color:#2ecc71;font-weight:700}.warn{color:#f39c12;font-weight:700} a{color:#ffd75e}
+</style></head><body>
+<div class="card">
+ <span class="badge">Rate-card proof · BNB Chain · Zama FHE</span>
+ <div id="body" class="muted">Loading verified proof snapshot…</div>
+</div>
+<script>
+const short=a=>a?a.slice(0,8)+'…'+a.slice(-6):'—';
+fetch('api/rate-card.json').then(r=>r.json()).then(j=>{
+  const el=document.getElementById('body');
+  if(!j.card){el.innerHTML='<span class="warn">Proof not available yet.</span> '+(j.reason||'');return;}
+  const c=j.card;
+  el.innerHTML=
+   `<div class="amount">$${c.amountUsd}</div>`+
+   `<div><b>${c.creatorName}</b> was paid for “${c.memo}”.</div>`+
+   `<p class="muted">${c.claim}</p>`+
+   `<p>Verification: <span class="${j.ok?'ok':'warn'}">${j.ok?'✓ live on-chain commitment matches':'⚠ check failed'}</span><br>`+
+   `Settled in ERC-7984 cUSDCMock: <b>${c.settled?'yes':'no'}</b> · Payment #${c.paymentId}<br>`+
+   `Creator <code>${short(c.creator)}</code> · Brand <code>${short(c.brand)}</code><br>`+
+   `Contract <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/address/${c.contract}">${short(c.contract)}</a> · `+
+   `Settlement tx <a target="_blank" rel="noopener" href="https://testnet.bscscan.com/tx/${c.txHash}">${short(c.txHash)}</a></p>`+
+   `<p class="muted">Static snapshot of the live-verified proof (captured from the real server; commitment checked on-chain at capture). Only this payment is disclosed. Every other amount in this creator's history stays FHE-encrypted.</p>`;
+}).catch(e=>{document.getElementById('body').textContent='Verification failed: '+e.message});
+</script></body></html>
