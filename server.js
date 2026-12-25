@@ -10,6 +10,7 @@ const loadJson = (name, fallback) => existsSync(new URL(name, import.meta.url))
   ? JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8")) : fallback;
 const config = loadJson("./config.json", { contract: null, deployTx: null, brand: null, creator: null, payments: [] });
 const configV2 = loadJson("./config-v2.json", null);
+const configBatch = loadJson("./config-batch.json", null);
 
 async function rpc(method, params = []) {
   const r = await fetch(RPC, {
@@ -59,6 +60,7 @@ async function status() {
       settlementToken: configV2.settlementToken, underlyingToken: configV2.underlyingToken,
       txs: configV2.txs, payments: configV2.payments, run: configV2.run,
       decryptionProofs: configV2.decryptionProofs, unwrap: configV2.unwrap,
+      batchScaleProof: configBatch,
       note: "ERC-7984 settled payroll on official Zama cUSDCMock wrapper (BSC testnet)",
     };
     if (out.chainLive) {
@@ -120,8 +122,34 @@ createServer(async (req, res) => {
       return res.end(widgetHtml);
     }
     if (url.pathname === "/" || url.pathname === "/index.html") {
-      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      res.writeHead(200, {
+        "content-type": "text/html; charset=utf-8",
+        // Local server can enable threaded TFHE wasm; GitHub Pages cannot
+        // send these headers, so the UI also works single-threaded there.
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-embedder-policy": "require-corp",
+      });
       return res.end(html);
+    }
+    const staticFiles = {
+      "/fhe-payroll.js": ["./public/fhe-payroll.js", "text/javascript; charset=utf-8"],
+      "/payroll-ui.js": ["./public/payroll-ui.js", "text/javascript; charset=utf-8"],
+      "/vendor/relayer/relayer-sdk-js.js": ["./public/vendor/relayer/relayer-sdk-js.js", "text/javascript; charset=utf-8"],
+      "/vendor/relayer/workerHelpers.js": ["./public/vendor/relayer/workerHelpers.js", "text/javascript; charset=utf-8"],
+      "/vendor/relayer/tfhe_bg.wasm": ["./public/vendor/relayer/tfhe_bg.wasm", "application/wasm"],
+      "/vendor/relayer/kms_lib_bg.wasm": ["./public/vendor/relayer/kms_lib_bg.wasm", "application/wasm"],
+      "/vendor/relayer/LICENSE": ["./public/vendor/relayer/LICENSE", "text/plain; charset=utf-8"],
+      "/vendor/relayer/README.md": ["./public/vendor/relayer/README.md", "text/markdown; charset=utf-8"],
+    };
+    if (staticFiles[url.pathname]) {
+      const [path, type] = staticFiles[url.pathname];
+      res.writeHead(200, {
+        "content-type": type,
+        "cross-origin-opener-policy": "same-origin",
+        "cross-origin-embedder-policy": "require-corp",
+        "cross-origin-resource-policy": "same-origin",
+      });
+      return res.end(readFileSync(new URL(path, import.meta.url)));
     }
     return json(404, { error: "not found" });
   } catch (e) { return json(500, { error: e.message }); }

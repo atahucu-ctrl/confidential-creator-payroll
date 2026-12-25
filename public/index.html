@@ -19,6 +19,7 @@
   .live{color:var(--ok)}.warn{color:var(--warn)}
   textarea{width:100%;min-height:110px;background:#0d1220;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}
   button{background:var(--accent);color:#111;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait} input,select{background:#0d1220;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px}
   .score{font-size:2.4rem;font-weight:800;color:var(--accent)}
   a{color:#ffd75e}
 </style>
@@ -67,6 +68,46 @@
       <button data-step="operator">4 · Authorize payroll</button>
     </p>
     <p id="tryOut" class="muted"></p>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <h3>Encrypt payroll CSV + decrypt in your browser (live)</h3>
+    <p class="muted"><span class="live">● Live panel</span> — reads BSC testnet by JSON-RPC directly,
+    encrypts CSV amounts in this browser with the vendored official Zama relayer SDK, and decrypts
+    ACL-authorized handles via relayer <code>userDecrypt</code> after your wallet signs EIP-712.
+    The proof cards above are labeled snapshots; this panel is not. Nothing is sent until you click
+    encrypt/send and sign. The settled 10-creator proof batch is never re-run automatically.</p>
+    <p><button id="payrollConnectBtn">Connect wallet for payroll</button>
+    <span id="payrollWalletOut" class="muted">not connected</span></p>
+
+    <h3>Live chain read</h3>
+    <p class="muted">Payment ID <input id="livePaymentId" type="number" min="0" value="4" style="width:90px">
+    Run ID <input id="liveRunId" type="number" min="0" value="2" style="width:90px">
+    <button id="liveReadBtn">Read live RPC</button></p>
+    <p id="liveReadOut" class="muted">Reading BSC testnet…</p>
+
+    <h3>Payroll CSV (max 10 creators)</h3>
+    <p class="muted">One <code>address,amountUsd[,memo]</code> per line. Amounts are parsed locally as
+    BigInt micro-USD and FHE-encrypted in your browser. Before sending, fund/wrap cUSDCMock and
+    authorize the payroll operator in the wallet steps above.</p>
+    <textarea id="payrollCsv" spellcheck="false">address,amountUsd,memo
+0x578b357984EFB9F35aDa88B861db59615a4D8925,1,clip A
+0x4F7D525A2d1BD63D6CEE5Bd5802c67EAc7cF2FaE,2.50,clip B</textarea>
+    <p><button id="parseCsvBtn">Parse CSV locally</button>
+    <button id="encryptSendBtn">Encrypt in browser + sign payBatchSettled</button></p>
+    <p id="csvOut" class="muted"></p>
+    <p id="encryptOut" class="muted"></p>
+
+    <h3>Decrypt a payment or run total</h3>
+    <p class="muted">Only a wallet with ACL permission can decrypt: the creator/brand for a payment,
+    or the brand/disclosed auditor for a run total. Unauthorized wallets are denied by the relayer.</p>
+    <p class="muted"><select id="decryptKind">
+      <option value="payment">Payment</option>
+      <option value="run" selected>Run total</option>
+    </select>
+    ID <input id="decryptId" type="number" min="0" value="2" style="width:90px">
+    <button id="decryptBtn">Decrypt with wallet signature</button></p>
+    <p id="decryptOut" class="muted"></p>
   </div>
 
   <div class="grid">
@@ -154,7 +195,10 @@ fetch('/api/status').then(r=>r.json()).then(s=>{
    `Creator decrypts own payment #0: <b>$${Number(d.creatorPayment0MicroUsd)/1e6}</b> · `+
    `Auditor decrypts run total only: <b>$${Number(d.auditorRunTotalMicroUsd)/1e6}</b> · `+
    `Creator cUSDCMock balance: <b>$${Number(d.creatorCUsdcBalanceMicroUsd)/1e6}</b><br>`+
-   `Auditor on undisclosed payment #1: <span class="warn">${d.auditorUndisclosedPayment1||'—'}</span>`;
+   `Auditor on undisclosed payment #1: <span class="warn">${d.auditorUndisclosedPayment1||'—'}</span>`+
+   (v.batchScaleProof?`<br><br><b>Scale proof:</b> ${v.batchScaleProof.recipientCount} creators settled in ONE payBatchSettled tx `+
+    `<a href="https://testnet.bscscan.com/tx/${v.batchScaleProof.txs.payBatchSettled}" target="_blank" rel="noopener">${short(v.batchScaleProof.txs.payBatchSettled)}</a> `+
+    `(run ${v.batchScaleProof.runId}, payments ${v.batchScaleProof.firstPaymentId}–${v.batchScaleProof.firstPaymentId+v.batchScaleProof.recipientCount-1}, gas ${v.batchScaleProof.gasUsedPayBatchSettled}).`:'');
 }).catch(e=>{$('v2').textContent='v2 status failed: '+e.message});
 
 // --- wallet try-it (raw calldata, no keys ever touch this page) ---
@@ -195,5 +239,6 @@ document.querySelectorAll('[data-step]').forEach(btn=>btn.onclick=async()=>{
   }catch(e){out.textContent='Transaction failed: '+e.message;}
 });
 </script>
+<script type="module" src="payroll-ui.js"></script>
 </body>
 </html>

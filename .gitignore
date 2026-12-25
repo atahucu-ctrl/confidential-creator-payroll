@@ -2,3 +2,6 @@ node_modules/
 .keys/
 build/
 *.log
+# Intermediate wrap record from the first batch attempt; public txs only,
+# but superseded by config-batch.json and not needed in the repo.
+config-batch-pending.json
